@@ -1,0 +1,60 @@
+# MinHash LSH Deduplication Configuration
+# =========================================
+# This file configures the full deduplication pipeline.
+
+# --- Input Settings ---
+input:
+  # Type: "local_files" for parquet/csv/json, "huggingface" for HF datasets
+  type: "local_files"
+  # Path to input data directory or HuggingFace dataset identifier
+  path: "data/input"
+  # File format (only for local_files): "parquet", "csv", "json"
+  file_type: "parquet"
+  # HuggingFace dataset split (only for huggingface type)
+  split: "train"
+  # Column containing the text to deduplicate
+  text_column: "text"
+
+# --- Algorithm Settings ---
+algorithm:
+  # Number of permutations for MinHash signatures.
+  # Higher values increase accuracy but use more memory. Typical: 128-256.
+  num_perm: 128
+  # Jaccard similarity threshold for considering documents as duplicates.
+  # Range: 0.0 to 1.0. Lower values catch more duplicates but risk false positives.
+  threshold: 0.7
+  # N-gram size for tokenization. Larger n-grams are more specific.
+  ngram_size: 5
+  # Minimum number of tokens for a document to be processed.
+  # Documents with fewer tokens are filtered out before fingerprinting.
+  min_length: 5
+  # Hash function: "xxh3" (fast, recommended) or "sha1" (cryptographic)
+  hash_func: "xxh3"
+  # Hash bit width: 64 (default, backward-compatible) or 32 (lower memory)
+  hash_bits: 64
+  # Random seed for reproducibility
+  seed: 42
+  # Number of parallel processes for data operations
+  num_proc: -1  # -1 means use all available CPUs
+  # Weights for LSH parameter optimization (must sum to 1.0).
+  # Higher false_positive_weight reduces false positives at cost of more false negatives.
+  false_positive_weight: 0.5
+  false_negative_weight: 0.5
+  # Enable optional false positive verification step.
+  # Computes actual Jaccard similarity to filter out LSH false positives.
+  check_false_positive: false
+
+# --- Output Settings ---
+output:
+  # Directory to save deduplicated output
+  output_dir: "output"
+  # Save cluster assignments as a pickle file alongside the dataset
+  save_clusters: false
+  # Keep the internal index column in output
+  keep_index_column: false
+  # Keep the cluster column in output
+  keep_cluster_column: false
+  # Skip duplicate removal (keep all records, just add cluster labels)
+  skip_filtering: false
+  # Clean HuggingFace Datasets cache after saving
+  clean_cache: false
